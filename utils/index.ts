@@ -1,93 +1,88 @@
-import axios from 'axios';
-import dotenv from 'dotenv';
+import axios from "axios";
 
-// Initialize dotenv
-dotenv.config();
+import { CatBreedProps, CatFilterProps } from "@/types";
 
-// Read Cat API key from .env file
-const CAT_API_KEY = process.env.CAT_API_KEY || '';
-
-export interface CatBreedProps {
-  weight: { imperial: string; metric: string };
-  description: string;
-  id: string;
-  name: string;
-  cfa_url: string;
-  vetstreet_url: string;
-  vcahospitals_url: string;
-  temperament: string;
-  origin: string;
-  country_codes: string;
-  country_code: string;
-  life_span: string;
-  indoor: number;
-  lap: number;
-  alt_names: string;
-  adaptability: number;
-  affection_level: number;
-  child_friendly: number;
-  dog_friendly: number;
-  energy_level: number;
-  grooming: number;
-  health_issues: number;
-  intelligence: number;
-  shedding_level: number;
-  social_needs: number;
-  stranger_friendly: number;
-  vocalisation: number;
-  experimental: number;
-  hairless: number;
-  natural: number;
-  rare: number;
-  rex: number;
-  suppressed_tail: number;
-  short_legs: number;
-  wikipedia_url: string;
-  hypoallergenic: number;
-  reference_image_id: string;
-}
-
-export interface FilterProps {
-  origin?: string;
-  temperament?: string;
-  limit?: number;
-}
+const CAT_API_KEY = process.env.CAT_API_KEY || "";
 
 export const calculateCatAdoptionScore = (cat: CatBreedProps) => {
-  const { adaptability, affection_level, child_friendly } = cat;
-  
-  // Sample scoring formula, can be adjusted as needed
-  const adoptionScore = adaptability + affection_level + child_friendly;
+  const {
+    adaptability,
+    affection_level,
+    child_friendly,
+    dog_friendly,
+    social_needs,
+    stranger_friendly,
+  } = cat;
+
+  const adoptionScore =
+    adaptability +
+    affection_level +
+    child_friendly +
+    dog_friendly +
+    social_needs +
+    stranger_friendly;
 
   return adoptionScore;
 };
 
 export const fetchCatBreeds = async () => {
-  // const { origin, temperament, limit } = filters;
-
   const config = {
     headers: {
-      'x-api-key': CAT_API_KEY,
+      "x-api-key": CAT_API_KEY,
     },
   };
 
-  const response = await axios.get(`https://api.thecatapi.com/v1/breeds`, config);
+  const response = await axios.get("https://api.thecatapi.com/v1/breeds", config);
   return response.data;
+};
+
+export const filterCatBreeds = (
+  cats: CatBreedProps[],
+  filters: CatFilterProps = {}
+) => {
+  const breed = filters.breed?.toLowerCase().trim();
+  const origin = filters.origin?.toLowerCase().trim();
+  const trait = filters.trait?.toLowerCase().trim();
+
+  return cats.filter((cat) => {
+    const matchesBreed =
+      !breed ||
+      cat.name.toLowerCase().includes(breed) ||
+      cat.temperament.toLowerCase().includes(breed) ||
+      cat.description.toLowerCase().includes(breed);
+
+    const matchesOrigin = !origin || cat.origin.toLowerCase() === origin;
+
+    const matchesTrait =
+      !trait ||
+      (trait === "hypoallergenic" && cat.hypoallergenic === 1) ||
+      (trait === "child_friendly" && cat.child_friendly >= 4) ||
+      (trait === "dog_friendly" && cat.dog_friendly >= 4) ||
+      (trait === "energy_level" && cat.energy_level >= 4) ||
+      (trait === "low_shedding" && cat.shedding_level <= 2);
+
+    return matchesBreed && matchesOrigin && matchesTrait;
+  });
 };
 
 export const fetchBreedImages = async (cat: CatBreedProps) => {
   const config = {
     headers: {
-      'x-api-key': CAT_API_KEY,
+      "x-api-key": CAT_API_KEY,
     },
   };
 
-  const response = await axios.get(
-    `https://api.thecatapi.com/v1/images/search?limit=5&breed_ids=${cat.id}`, 
-    config
-  );
+  try {
+    const response = await axios.get(
+      `https://api.thecatapi.com/v1/images/search?limit=5&breed_ids=${cat.id}`,
+      config
+    );
 
-  return response.data.map((imgObj: any) => imgObj.url);
+    const urls = response.data.map((imgObj: { url: string }) => imgObj.url);
+    return urls.length > 0 ? urls : getFallbackBreedImages(cat);
+  } catch (error) {
+    return getFallbackBreedImages(cat);
+  }
 };
 
 export const generateCatInfoLinks = (cat: CatBreedProps) => {
@@ -122,7 +117,13 @@ export const generateCatProfile = (cat: CatBreedProps) => {
 
 export const updateSearchParams = (type: string, value: string) => {
   const searchParams = new URLSearchParams(window.location.search);
-  searchParams.set(type, value);
+
+  if (value) {
+    searchParams.set(type, value);
+  } else {
+    searchParams.delete(type);
+  }
+
   const newPathname = `${window.location.pathname}?${searchParams.toString()}`;
   return newPathname;
 };
@@ -132,4 +133,23 @@ export const deleteSearchParams = (type: string) => {
   newSearchParams.delete(type.toLocaleLowerCase());
   const newPathname = `${window.location.pathname}?${newSearchParams.toString()}`;
   return newPathname;
+};
+
+export const getFallbackBreedImages = (cat: CatBreedProps) => {
+  if (!cat.reference_image_id) {
+    return [];
+  }
+
+  return [`https://cdn2.thecatapi.com/images/${cat.reference_image_id}.jpg`];
+};
+
+export const getAdoptionSearchLinks = (breedName: string) => {
+  const encodedBreed = encodeURIComponent(breedName);
+
+  return {
+    petfinder: `https://www.petfinder.com/search/cats-for-adoption/?breed%5B0%5D=${encodedBreed}`,
+    adoptAPet: `https://www.adoptapet.com/s/adopt-a-${encodeURIComponent(
+      breedName.toLowerCase().replace(/\s+/g, "-")
+    )}`,
+  };
 };

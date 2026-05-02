@@ -92,29 +92,30 @@ export const breedInfo = [
   { title: "Sweden", value: "Sweden" },
 ];
 
-export const furLengthOptions = [
-  { title: "All", value: "" },
-  { title: "Short-haired", value: "Short-haired" },
-  { title: "Medium-haired", value: "Medium-haired" },
-  { title: "Long-haired", value: "Long-haired" },
-];
-
 export const characteristics = [
   {
-    title: "Characteristic",
+    title: "Any trait",
     value: "",
   },
   {
-    title: "Short-haired",
-    value: "Short-haired",
-  },
-  {
-    title: "Long-haired",
-    value: "Long-haired",
-  },
-  {
     title: "Hypoallergenic",
-    value: "Hypoallergenic",
+    value: "hypoallergenic",
+  },
+  {
+    title: "Kid friendly",
+    value: "child_friendly",
+  },
+  {
+    title: "Dog friendly",
+    value: "dog_friendly",
+  },
+  {
+    title: "High energy",
+    value: "energy_level",
+  },
+  {
+    title: "Low shedding",
+    value: "low_shedding",
   },
 ];
 

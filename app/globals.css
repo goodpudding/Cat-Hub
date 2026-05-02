@@ -86,7 +86,7 @@
 }
 /* END: Home styles */
 
-/* START: Car Card styles */
+/* START: Cat Card styles */
 .cat-card {
   @apply flex flex-col p-6 justify-center items-start text-black-100 bg-indigo-200 hover:bg-white hover:shadow-md rounded-3xl;
 }
@@ -130,9 +130,9 @@
 .cat-card__btn-container {
   @apply hidden group-hover:flex absolute bottom-0 w-full z-10;
 }
-/* END: Car Card styles */
+/* END: Cat Card styles */
 
-/* START: Car Details styles */
+/* START: Cat Details styles */
 .cat-details__dialog-panel {
   @apply relative w-full max-w-lg max-h-[90vh] overflow-y-auto transform rounded-2xl bg-white p-6 text-left shadow-xl transition-all flex flex-col gap-5;
 }
@@ -144,7 +144,7 @@
 .cat-details__main-image {
   @apply relative w-full h-40 bg-pattern bg-cover bg-center rounded-lg;
 }
-/* END: Car Details styles */
+/* END: Cat Details styles */
 
 /* START: Custom Filter styles */
 .custom-filter__btn {
@@ -200,7 +200,7 @@
 }
 /* END: searchbar styles */
 
-/* START: search manufacturer styles */
+/* START: search breed styles */
 .search-breed {
   @apply flex-1 max-sm:w-full flex justify-start items-center;
 }
@@ -216,4 +216,4 @@
 .search-breed__option {
   @apply cursor-default select-none py-2 pl-10 pr-4;
 }
-/* END: search manufacturer styles */
+/* END: search breed styles */
